@@ -246,7 +246,9 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>()
-    ?? ["http://localhost:4200"];
+    ?? (builder.Environment.IsDevelopment()
+        ? new[] { "http://localhost:4200" }
+        : Array.Empty<string>());
 
 builder.Services.AddCors(options =>
 {
@@ -254,8 +256,9 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(allowedOrigins)
-            .AllowAnyHeader()
-            .AllowAnyMethod();
+            .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
+            .WithHeaders("Authorization", "Content-Type", "Accept")
+            .SetPreflightMaxAge(TimeSpan.FromMinutes(10));
     });
 });
 
